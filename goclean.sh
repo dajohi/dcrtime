@@ -29,8 +29,9 @@ fi
 
 # check linters
 golangci-lint run --disable-all --deadline=10m \
+  --enable=bodyclose \
   --enable=gofmt \
-  --enable=vet \
+  --enable=govet \
   --enable=gosimple \
   --enable=unconvert \
   --enable=reassign \
