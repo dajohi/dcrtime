@@ -427,7 +427,7 @@ func (d *DcrtimeStore) timestampV1(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Push to backend
-	ts, me, err := d.backend.Put(digests)
+	ts, me, err := d.backend.Put(r.Context(), digests)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -518,7 +518,7 @@ func (d *DcrtimeStore) verifyV1(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path, via, len(v.Timestamps), len(digests))
 
 	// Collect all timestamps.
-	tsr, err := d.backend.GetTimestamps(v.Timestamps)
+	tsr, err := d.backend.GetTimestamps(r.Context(), v.Timestamps)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -579,7 +579,7 @@ func (d *DcrtimeStore) verifyV1(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Digests.
-	drs, err := d.backend.Get(digests)
+	drs, err := d.backend.Get(r.Context(), digests)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -641,7 +641,7 @@ func (d *DcrtimeStore) verifyV1(w http.ResponseWriter, r *http.Request) {
 func (d *DcrtimeStore) lastAnchorV1(w http.ResponseWriter, r *http.Request) {
 	log.Infof("%v LastAnchor %v", r.URL.Path, r.RemoteAddr)
 
-	lastAnchorResult, err := d.backend.LastAnchor()
+	lastAnchorResult, err := d.backend.LastAnchor(r.Context())
 	if err != nil {
 		errorCode := time.Now().Unix()
 
@@ -668,7 +668,7 @@ func (d *DcrtimeStore) walletBalanceV1(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	balanceResult, err := d.backend.GetBalance()
+	balanceResult, err := d.backend.GetBalance(r.Context())
 	if err != nil {
 		errorCode := time.Now().Unix()
 
@@ -741,7 +741,7 @@ func (d *DcrtimeStore) timestampBatchV2(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// Push to backend
-	ts, me, err := d.backend.Put(digests)
+	ts, me, err := d.backend.Put(r.Context(), digests)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -832,7 +832,7 @@ func (d *DcrtimeStore) verifyBatchV2(w http.ResponseWriter, r *http.Request) {
 		r.URL.Path, via, len(v.Timestamps), len(digests))
 
 	// Collect all timestamps.
-	tsr, err := d.backend.GetTimestamps(v.Timestamps)
+	tsr, err := d.backend.GetTimestamps(r.Context(), v.Timestamps)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -896,7 +896,7 @@ func (d *DcrtimeStore) verifyBatchV2(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Digests.
-	drs, err := d.backend.Get(digests)
+	drs, err := d.backend.Get(r.Context(), digests)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -980,7 +980,7 @@ func (d *DcrtimeStore) timestampV2(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Push to backend
-	ts, me, err := d.backend.Put(digest)
+	ts, me, err := d.backend.Put(r.Context(), digest)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -1086,7 +1086,7 @@ func (d *DcrtimeStore) verifyV2(w http.ResponseWriter, r *http.Request) {
 	if v.Timestamp != 0 {
 		ts = append(ts, v.Timestamp)
 	}
-	tsr, err := d.backend.GetTimestamps(ts)
+	tsr, err := d.backend.GetTimestamps(r.Context(), ts)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -1151,7 +1151,7 @@ func (d *DcrtimeStore) verifyV2(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Digest.
-	drs, err := d.backend.Get(digest)
+	drs, err := d.backend.Get(r.Context(), digest)
 	if err != nil {
 		// Generic internal error.
 		errorCode := time.Now().Unix()
@@ -1216,7 +1216,7 @@ func (d *DcrtimeStore) verifyV2(w http.ResponseWriter, r *http.Request) {
 func (d *DcrtimeStore) lastAnchorV2(w http.ResponseWriter, r *http.Request) {
 	log.Infof("%v LastAnchor %v", r.URL.Path, r.RemoteAddr)
 
-	lastAnchorResult, err := d.backend.LastAnchor()
+	lastAnchorResult, err := d.backend.LastAnchor(r.Context())
 	if err != nil {
 		errorCode := time.Now().Unix()
 
@@ -1257,7 +1257,7 @@ func (d *DcrtimeStore) lastDigestsV2(w http.ResponseWriter, r *http.Request) {
 
 	log.Infof("%v LastDigests %v", r.URL.Path, r.RemoteAddr)
 
-	ldr, err := d.backend.LastDigests(ld.N)
+	ldr, err := d.backend.LastDigests(r.Context(), ld.N)
 	if err != nil {
 		errorCode := time.Now().Unix()
 		log.Errorf("%v LastDigests error code %v: %v",
@@ -1323,7 +1323,7 @@ func (d *DcrtimeStore) walletBalanceV2(w http.ResponseWriter, r *http.Request) {
 
 	log.Infof("%v WalletBalance %v", r.URL.Path, r.RemoteAddr)
 
-	balanceResult, err := d.backend.GetBalance()
+	balanceResult, err := d.backend.GetBalance(r.Context())
 	if err != nil {
 		errorCode := time.Now().Unix()
 

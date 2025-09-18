@@ -1,13 +1,13 @@
-// Copyright (c) 2017-2019 The Decred developers
+// Copyright (c) 2017-2025 The Decred developers
 // Use of this source code is governed by an ISC
 // license that can be found in the LICENSE file.
 
 package backend
 
 import (
+	"context"
 	"crypto/sha256"
 	"errors"
-	"os"
 
 	"github.com/decred/dcrd/chaincfg/chainhash"
 	"github.com/decred/dcrtime/merkle"
@@ -146,40 +146,25 @@ type LastAnchorResult struct {
 // Backend interface
 type Backend interface {
 	// Return timestamp information for given digests.
-	Get([][sha256.Size]byte) ([]GetResult, error)
+	Get(context.Context, [][sha256.Size]byte) ([]GetResult, error)
 
 	// Return all hashes for given timestamps.
-	GetTimestamps([]int64) ([]TimestampResult, error)
+	GetTimestamps(context.Context, []int64) ([]TimestampResult, error)
 
 	// Return last n digests
-	LastDigests(n int32) ([]GetResult, error)
+	LastDigests(ctx context.Context, n int32) ([]GetResult, error)
 
 	// Store hashes and return timestamp and associated errors.  Put is
 	// allowed to return transient errors.
-	Put([][sha256.Size]byte) (int64, []PutResult, error)
+	Put(context.Context, [][sha256.Size]byte) (int64, []PutResult, error)
 
 	// Close performs cleanup of the backend.
 	Close()
 
-	// Dump dumps database to the provided file descriptor. If the
-	// human flag is set to true it pretty prints the database content
-	// otherwise it dumps a JSON stream.
-	Dump(*os.File, bool) error
-
-	// Restore recreates the the database from the provided file
-	// descriptor. The verbose flag is set to true to indicate that this
-	// call may parint to stdout. The provided string describes the target
-	// location and is implementation specific.
-	Restore(*os.File, bool, string) error
-
-	// Fsck walks all data and verifies its integrity. In addition it
-	// verifies anchored timestamps' existence on the blockchain.
-	Fsck(*FsckOptions) error
-
 	// GetBalance retrieves balance information for the wallet
 	// backing this instance
-	GetBalance() (*GetBalanceResult, error)
+	GetBalance(context.Context) (*GetBalanceResult, error)
 
 	// LastAnchor retrieves last successful anchor details
-	LastAnchor() (*LastAnchorResult, error)
+	LastAnchor(context.Context) (*LastAnchorResult, error)
 }

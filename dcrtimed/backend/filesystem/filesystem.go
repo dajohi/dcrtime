@@ -6,6 +6,7 @@ package filesystem
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
@@ -707,7 +708,7 @@ func (fs *FileSystem) getDigest(now time.Time, current *leveldb.DB, digest [sha2
 // Get returns a GetResult for each provided digest.
 //
 // Get satisfies the backend interface.
-func (fs *FileSystem) Get(digests [][sha256.Size]byte) ([]backend.GetResult, error) {
+func (fs *FileSystem) Get(_ context.Context, digests [][sha256.Size]byte) ([]backend.GetResult, error) {
 	gdmes := make([]backend.GetResult, 0, len(digests))
 
 	// We need to be read locked from here on out.  Note that we are not
@@ -754,7 +755,7 @@ func (fs *FileSystem) Get(digests [][sha256.Size]byte) ([]backend.GetResult, err
 // the digests for a given timestamp.
 //
 // GetTimestamps satisfies the backend interface.
-func (fs *FileSystem) GetTimestamps(timestamps []int64) ([]backend.TimestampResult, error) {
+func (fs *FileSystem) GetTimestamps(_ context.Context, timestamps []int64) ([]backend.TimestampResult, error) {
 	gtmes := make([]backend.TimestampResult, 0, len(timestamps))
 
 	// We need to be read locked from here on out.  Note that we are not
@@ -796,7 +797,7 @@ func (fs *FileSystem) GetTimestamps(timestamps []int64) ([]backend.TimestampResu
 }
 
 // Get the last n digests in the added to the Backend
-func (fs *FileSystem) LastDigests(n int32) ([]backend.GetResult, error) {
+func (fs *FileSystem) LastDigests(_ context.Context, n int32) ([]backend.GetResult, error) {
 	if n > fs.maxDigests {
 		return nil, fmt.Errorf("invalid number %d of digests requested. Max is: %d", n, fs.maxDigests)
 	}
@@ -866,7 +867,7 @@ func (fs *FileSystem) LastDigests(n int32) ([]backend.GetResult, error) {
 // directory is the current time in UTC rounded down to the last hour.
 //
 // Put satisfies the backend interface.
-func (fs *FileSystem) Put(hashes [][sha256.Size]byte) (int64, []backend.PutResult, error) {
+func (fs *FileSystem) Put(_ context.Context, hashes [][sha256.Size]byte) (int64, []backend.PutResult, error) {
 	// Operation must be atomic as we look things up before timestamping
 	// which might be racy when having concurrent timestamp requests.
 	fs.Lock()
@@ -1027,7 +1028,7 @@ func (fs *FileSystem) Close() {
 
 // LastAnchor provides the info of last successful anchor
 // such as timestamp, tx id and block hash
-func (fs *FileSystem) LastAnchor() (*backend.LastAnchorResult, error) {
+func (fs *FileSystem) LastAnchor(_ context.Context) (*backend.LastAnchorResult, error) {
 	now := fs.now().Format(fStr)
 	// Get Dirs.
 	tsPaths, err := fs.rootTimestampPaths()
@@ -1101,7 +1102,7 @@ func (fs *FileSystem) LastAnchor() (*backend.LastAnchorResult, error) {
 
 // GetBalance provides the balance of the wallet and satisfies the
 // backend interface.
-func (fs *FileSystem) GetBalance() (*backend.GetBalanceResult, error) {
+func (fs *FileSystem) GetBalance(_ context.Context) (*backend.GetBalanceResult, error) {
 	result, err := fs.wallet.GetWalletBalance()
 	if err != nil {
 		return nil, err
